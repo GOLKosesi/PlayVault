@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>PlayVault Pro Max</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+display:flex;
+background:#0a0e14;
+color:white;
+}
+
+.sidebar{
+width:250px;
+background:#141a22;
+height:100vh;
+padding:15px;
+}
+
+.sidebar h2{
+color:#4ea1ff;
+}
+
+.menu button{
+width:100%;
+padding:10px;
+margin:5px 0;
+background:#1c2430;
+border:none;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+.main{
+flex:1;
+padding:20px;
+}
+
+input{
+width:100%;
+padding:10px;
+border:none;
+border-radius:6px;
+margin-bottom:10px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+}
+
+.card{
+background:#1c2430;
+padding:10px;
+border-radius:10px;
+transition:0.2s;
+}
+
+.card:hover{
+transform:scale(1.03);
+}
+
+.play{
+background:#2ecc71;
+width:100%;
+margin-top:10px;
+border:none;
+padding:6px;
+border-radius:5px;
+cursor:pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+<h2>🎮 PlayVault</h2>
+
+<div class="menu">
+<button onclick="loadGames()">🔥 Free Games</button>
+<button onclick="filter('shooter')">🔫 Shooter</button>
+<button onclick="filter('mmo')">⚔ MMO</button>
+<button onclick="filter('strategy')">🧠 Strategy</button>
+</div>
+
+</div>
+
+<div class="main">
+
+<input id="search" placeholder="Oyun ara...">
+
+<div class="grid" id="games">Yükleniyor...</div>
+
+</div>
+
+<script>
+let allGames = [];
+
+async function loadGames(){
+const res = await fetch("https://www.freetogame.com/api/games");
+allGames = await res.json();
+render(allGames);
+}
+
+function render(data){
+let html = "";
+
+data.forEach(g=>{
+html += `
+<div class="card">
+<h3>${g.title}</h3>
+<p>${g.genre}</p>
+<button class="play" onclick="window.open('${g.game_url}')">Oyna</button>
+</div>
+`;
+});
+
+document.getElementById("games").innerHTML = html;
+}
+
+function filter(type){
+render(allGames.filter(g=>g.genre.toLowerCase().includes(type)));
+}
+
+document.getElementById("search").addEventListener("input", e=>{
+render(allGames.filter(g=>g.title.toLowerCase().includes(e.target.value.toLowerCase())));
+});
+
+loadGames();
+</script>
+
+</body>
+</html>
